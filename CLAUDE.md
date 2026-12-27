@@ -18,8 +18,8 @@ Run each as `devbox run -- task <name>`:
 |---|---|
 | `fix` | Every fixer, fixes applied: `composer install`, Rector (the PHP-version set and name-all-arguments) and Pint. Fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector `--dry-run` and Pint `--test`; fails if either would change a file |
-| `lint` | The project's own rules: `composer validate`, the pinned PHP, `php-ianf-strict-baseline verify`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
-| `analyze` | PHPStan (level 10, with php-ianf-strict-baseline's rules) and `composer audit` |
+| `lint` | The project's own rules: `composer validate`, the pinned PHP, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
+| `analyze` | PHPStan (level 10, with the preset's rules) and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test |
 | `test:mutation` | Infection over `src/`, at 100% MSI and 100% covered MSI |
@@ -32,12 +32,11 @@ The tools, tasks and settings come from php-preset-ianf-strict-2
 (`~/projects/php/presets/php-preset-ianf-strict-2`): `composer.json` requires it in
 `require-dev`, `devbox.json` includes its `plugin.json`, and each task in
 `Taskfile.yml` runs the preset's task of the same name from its
-`Taskfile.project.yml`. The architecture, PHPStan and Pint rules are
-php-ianf-strict-baseline's, which the preset requires; its README sets out the
-roles and the rules. Change a check there, not here: the project has no
+`Taskfile.project.yml`. Its README sets out the
+checks. Change one there, not here: the project has no
 `phpstan.neon`, `pint.json` or `phpunit.xml`, and `lint` refuses
 them. The tools keep their caches in `cache/`, which `.gitignore` ignores;
-`php-ianf-strict-baseline verify` fails without the line.
+`lint` fails without the line.
 
 The preset isn't published yet, so `composer.json` names its checkout through
 `$HOME` in a path repository, which Composer expands, and Composer links it
@@ -57,7 +56,7 @@ from the root package.
 ## Decisions made
 
 - `EmailAddress` is the value object to copy when writing another: a `final readonly class` that implements `Value`, public promoted properties in a private constructor, one `#[NoDiscard]` factory method named for its input that returns a `Success` of the value or a `Failure` of an error enum, private static methods that each check one part, and a `text()` method for its written form. It normalises in the factory method so that equal addresses have equal properties, and declares no `equals()`.
-- `EmailAddress` normalises with PHP's intl extension, which `composer.json` requires: the global `Normalizer` for NFC and `idn_to_ascii()` for the domain. Symfony's polyfills for both are out, and `composer.json` replaces `symfony/polyfill-intl-normalizer` so that no dev tool installs it either: the polyfill's `Normalizer` caches its tables in static properties, which makes every core call that reaches it impure, and php-ianf-strict-baseline reports it. The results come from the machine's ICU, so they can differ between machines with different ICU releases, but never within one run.
+- `EmailAddress` normalises with PHP's intl extension, which `composer.json` requires: the global `Normalizer` for NFC and `idn_to_ascii()` for the domain. Symfony's polyfills for both are out, and `composer.json` replaces `symfony/polyfill-intl-normalizer` so that no dev tool installs it either: the polyfill's `Normalizer` caches its tables in static properties, which makes every core call that reaches it impure. The results come from the machine's ICU, so they can differ between machines with different ICU releases, but never within one run.
 - This project's tests compare with `EqualityAssertion::assertEqual()`, never `assertEquals()`, or `assertSame()` on an object or an array that holds one.
 - Every function that can fail, private helpers among them, returns php-result-type's `Success<T>|Failure<E>`, `Success::of($value)` or `Failure::of($error)`, and is marked `#[NoDiscard]`; none returns `T|SomeError`. A caller tells the two apart with `instanceof Success`, which keeps the type arguments of a union, and passes a `Failure` on as it is. An error type implements `ResultErrorInterface`, which extends `Value`: an enum implements it, and a sealed union's interface extends it. Tests assert a failure with `EqualityAssertion::assertEqual(Failure::of(...), ...)`, and unwrap a success by failing the test when it isn't `instanceof Success`.
 
@@ -68,7 +67,3 @@ so a path to anything outside the repository must not be relative:
 `devbox.json` and `composer.json` both name the preset through `$HOME`, as `composer.json` does the libraries it requires, and each slot installs its own `vendor/` from `composer.lock`.
 
 @~/projects/go/agent-worktrees/AGENT.md
-
-## Depends on a repository being phased out
-
-php-ianf-strict-baseline is being phased out, replaced by the PHP preset. This project still depends on it through the preset: `lint` runs `php-ianf-strict-baseline verify`, PHPStan runs its rules, and `composer.json` lists its GitHub repository, which Composer needs to install it. When its rules move into the preset or a package of their own, drop the repository entry here and follow the preset's new release.
