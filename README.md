@@ -7,8 +7,8 @@ An email address value, `EmailAddress::parse($text)`, which returns the address,
 `EmailAddress::parse()` turns text into an address, or says why it holds none:
 
 ```php
-use IanFlanagan\PhpEmailAddress\Core\EmailAddress;
-use IanFlanagan\PhpResultObject\Core\Success;
+use IanFlanagan\PhpEmailAddress\EmailAddress;
+use IanFlanagan\PhpResultObject\Success;
 
 $result = EmailAddress::parse('Ian.Flanagan@Example.COM');
 if (! $result instanceof Success) {

@@ -51,12 +51,12 @@ from the root package.
 
 ## Layout
 
-- `src/Core/`: `EmailAddress` and `EmailAddressError`, value code
-- `tests/Core/EmailAddressTest.php`: its tests, which compare with php-value-equality's `EqualityAssertion`, a `require-dev` package
+- `src/`: `EmailAddress` and `EmailAddressError`, value code
+- `tests/EmailAddressTest.php`: its tests, which compare with php-value-equality's `EqualityAssertion`, a `require-dev` package
 
 ## Decisions made
 
-- `Core\EmailAddress` is the value object to copy when writing another: a `final readonly class` that implements `Value`, public promoted properties in a private constructor, one `#[NoDiscard]` factory method named for its input that returns a `Success` of the value or a `Failure` of an error enum, private static methods that each check one part, and a `text()` method for its written form. It normalises in the factory method so that equal addresses have equal properties, and declares no `equals()`.
+- `EmailAddress` is the value object to copy when writing another: a `final readonly class` that implements `Value`, public promoted properties in a private constructor, one `#[NoDiscard]` factory method named for its input that returns a `Success` of the value or a `Failure` of an error enum, private static methods that each check one part, and a `text()` method for its written form. It normalises in the factory method so that equal addresses have equal properties, and declares no `equals()`.
 - `EmailAddress` normalises with PHP's intl extension, which `composer.json` requires: the global `Normalizer` for NFC and `idn_to_ascii()` for the domain. Symfony's polyfills for both are out, and `composer.json` replaces `symfony/polyfill-intl-normalizer` so that no dev tool installs it either: the polyfill's `Normalizer` caches its tables in static properties, which makes every core call that reaches it impure, and php-ianf-strict-baseline reports it. The results come from the machine's ICU, so they can differ between machines with different ICU releases, but never within one run.
 - This project's tests compare with `EqualityAssertion::assertEqual()`, never `assertEquals()`, or `assertSame()` on an object or an array that holds one.
 - Every function that can fail, private helpers among them, returns php-result-object's `Success<T>|Failure<E>`, `Success::of($value)` or `Failure::of($error)`, and is marked `#[NoDiscard]`; none returns `T|SomeError`. A caller tells the two apart with `instanceof Success`, which keeps the type arguments of a union, and passes a `Failure` on as it is. An error type implements `ResultErrorInterface`, which extends `Value`: an enum implements it, and a sealed union's interface extends it. Tests assert a failure with `EqualityAssertion::assertEqual(Failure::of(...), ...)`, and unwrap a success by failing the test when it isn't `instanceof Success`.

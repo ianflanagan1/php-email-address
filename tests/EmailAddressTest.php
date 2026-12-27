@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace IanFlanagan\PhpEmailAddress\Tests\Core;
+namespace IanFlanagan\PhpEmailAddress\Tests;
 
-use IanFlanagan\PhpEmailAddress\Core\EmailAddress;
-use IanFlanagan\PhpEmailAddress\Core\EmailAddressError;
-use IanFlanagan\PhpResultObject\Core\Failure;
-use IanFlanagan\PhpResultObject\Core\Success;
+use IanFlanagan\PhpEmailAddress\EmailAddress;
+use IanFlanagan\PhpEmailAddress\EmailAddressError;
+use IanFlanagan\PhpResultObject\Failure;
+use IanFlanagan\PhpResultObject\Success;
 use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use PHPUnit\Framework\TestCase;
 
