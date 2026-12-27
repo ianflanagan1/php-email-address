@@ -8,10 +8,10 @@ An email address value, `EmailAddress::parse($text)`, which returns the address,
 
 ```php
 use IanFlanagan\PhpEmailAddress\Core\EmailAddress;
-use IanFlanagan\PhpResultObject\Core\Results;
+use IanFlanagan\PhpResultObject\Core\Success;
 
 $result = EmailAddress::parse('Ian.Flanagan@Example.COM');
-if (! Results::isSuccess($result)) {
+if (! $result instanceof Success) {
     // $result->error: EmailAddressError::MissingAt, ::LocalPartInvalid, ::DomainNotFullyQualified, ...
 }
 

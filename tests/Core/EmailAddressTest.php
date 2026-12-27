@@ -7,7 +7,7 @@ namespace IanFlanagan\PhpEmailAddress\Tests\Core;
 use IanFlanagan\PhpEmailAddress\Core\EmailAddress;
 use IanFlanagan\PhpEmailAddress\Core\EmailAddressError;
 use IanFlanagan\PhpResultObject\Core\Failure;
-use IanFlanagan\PhpResultObject\Core\Results;
+use IanFlanagan\PhpResultObject\Core\Success;
 use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use PHPUnit\Framework\TestCase;
 
@@ -333,7 +333,7 @@ final class EmailAddressTest extends TestCase
     private function parsed(string $text): EmailAddress
     {
         $address = EmailAddress::parse($text);
-        if (! Results::isSuccess($address)) {
+        if (! $address instanceof Success) {
             $this->fail('Expected an address.');
         }
 

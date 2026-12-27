@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace IanFlanagan\PhpEmailAddress\Core;
 
 use IanFlanagan\PhpResultObject\Core\Failure;
-use IanFlanagan\PhpResultObject\Core\Results;
-use IanFlanagan\PhpResultObject\Core\ResultUnion;
 use IanFlanagan\PhpResultObject\Core\Success;
 use IanFlanagan\PhpResultObject\Core\Value;
 use NoDiscard;
@@ -85,10 +83,10 @@ final readonly class EmailAddress implements Value
      * holds none. The text is the address alone, with nothing around it: a caller that reads a
      * form field trims it first.
      *
-     * @return ResultUnion<self, EmailAddressError>
+     * @return Success<self>|Failure<EmailAddressError>
      */
     #[NoDiscard]
-    public static function parse(string $text): ResultUnion
+    public static function parse(string $text): Success|Failure
     {
         if (preg_match('//u', $text) !== 1) {
             return Failure::of(EmailAddressError::InvalidEncoding);
@@ -100,12 +98,12 @@ final readonly class EmailAddress implements Value
         }
 
         $localPart = self::localPart(substr(string: $text, offset: 0, length: $at));
-        if (! Results::isSuccess($localPart)) {
+        if (! $localPart instanceof Success) {
             return $localPart;
         }
 
         $domain = self::domain(substr($text, $at + 1));
-        if (! Results::isSuccess($domain)) {
+        if (! $domain instanceof Success) {
             return $domain;
         }
 
@@ -125,9 +123,9 @@ final readonly class EmailAddress implements Value
     }
 
     /**
-     * @return ResultUnion<string, EmailAddressError>
+     * @return Success<string>|Failure<EmailAddressError>
      */
-    private static function localPart(string $typed): ResultUnion
+    private static function localPart(string $typed): Success|Failure
     {
         if ($typed === '') {
             return Failure::of(EmailAddressError::LocalPartEmpty);
@@ -151,9 +149,9 @@ final readonly class EmailAddress implements Value
     }
 
     /**
-     * @return ResultUnion<string, EmailAddressError>
+     * @return Success<string>|Failure<EmailAddressError>
      */
-    private static function domain(string $typed): ResultUnion
+    private static function domain(string $typed): Success|Failure
     {
         if ($typed === '') {
             return Failure::of(EmailAddressError::DomainEmpty);
