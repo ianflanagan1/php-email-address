@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.5",
         "ext-intl": "*",
-        "ianflanagan1/php-result-object": "dev-main"
+        "ianflanagan1/php-result-type": "dev-main"
     },
     "require-dev": {
         "ianflanagan1/php-preset-ianf-strict-2": "dev-main",
@@ -34,7 +34,7 @@
         },
         {
             "type": "path",
-            "url": "$HOME/projects/php/php-result-object"
+            "url": "$HOME/projects/php/php-result-type"
         },
         {
             "type": "path",

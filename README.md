@@ -1,6 +1,6 @@
 # php-email-address
 
-An email address value, `EmailAddress::parse($text)`, which returns the address, or a [php-result-object](https://github.com/ianflanagan1/php-result-object) `Failure` holding an `EmailAddressError`. It is the value object to copy when writing another.
+An email address value, `EmailAddress::parse($text)`, which returns the address, or a [php-result-type](https://github.com/ianflanagan1/php-result-type) `Failure` holding an `EmailAddressError`. It is the value object to copy when writing another.
 
 ## Email addresses
 
@@ -8,7 +8,7 @@ An email address value, `EmailAddress::parse($text)`, which returns the address,
 
 ```php
 use IanFlanagan\PhpEmailAddress\EmailAddress;
-use IanFlanagan\PhpResultObject\Success;
+use IanFlanagan\PhpResultType\Success;
 
 $result = EmailAddress::parse('Ian.Flanagan@Example.COM');
 if (! $result instanceof Success) {

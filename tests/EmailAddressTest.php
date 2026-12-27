@@ -6,8 +6,8 @@ namespace IanFlanagan\PhpEmailAddress\Tests;
 
 use IanFlanagan\PhpEmailAddress\EmailAddress;
 use IanFlanagan\PhpEmailAddress\EmailAddressError;
-use IanFlanagan\PhpResultObject\Failure;
-use IanFlanagan\PhpResultObject\Success;
+use IanFlanagan\PhpResultType\Failure;
+use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpValueEquality\Testing\EqualityAssertion;
 use PHPUnit\Framework\TestCase;
 

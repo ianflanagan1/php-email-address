@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace IanFlanagan\PhpEmailAddress;
 
-use IanFlanagan\PhpResultObject\ResultErrorInterface;
+use IanFlanagan\PhpResultType\ResultErrorInterface;
 
 /**
  * Why text isn't an email address: what the Failure that EmailAddress::parse() returns holds.
