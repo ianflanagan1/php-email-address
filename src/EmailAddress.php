@@ -165,7 +165,10 @@ final readonly class EmailAddress implements Value
             return Failure::of(EmailAddressError::DomainNotFullyQualified);
         }
 
-        if (preg_match(self::NO_TOP_LEVEL_DOMAIN, substr($ascii, $lastDot + 1)) === 1) {
+        if (preg_match(
+            self::NO_TOP_LEVEL_DOMAIN,
+            substr($ascii, $lastDot + 1),
+        ) === 1) {
             return Failure::of(EmailAddressError::DomainInvalid);
         }
 

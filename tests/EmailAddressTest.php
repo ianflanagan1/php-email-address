@@ -78,13 +78,19 @@ final class EmailAddressTest extends TestCase
     {
         EqualityAssertion::assertEqual($this->parsed('ian@example.com'), $this->parsed('ian@EXAMPLE.com'));
         EqualityAssertion::assertEqual($this->parsed('ian@xn--mnchen-3ya.de'), $this->parsed('ian@münchen.de'));
-        EqualityAssertion::assertEqual($this->parsed("jos\u{00E9}@example.com"), $this->parsed("jose\u{0301}@example.com"));
+        EqualityAssertion::assertEqual(
+            $this->parsed("jos\u{00E9}@example.com"),
+            $this->parsed("jose\u{0301}@example.com"),
+        );
     }
 
     public function test_the_longest_local_part_and_the_longest_address_are_accepted(): void
     {
         $longestLocalPart = str_repeat(string: 'a', times: 64);
-        $domainOf189Bytes = str_repeat(string: str_repeat(string: 'b', times: 62) . '.', times: 2) . str_repeat(string: 'c', times: 59) . '.com';
+        $domainOf189Bytes = str_repeat(
+            string: str_repeat(string: 'b', times: 62) . '.',
+            times: 2,
+        ) . str_repeat(string: 'c', times: 59) . '.com';
 
         $this->assertSame($longestLocalPart, $this->parsed($longestLocalPart . '@example.com')->localPart);
         $this->assertSame(254, strlen($this->parsed($longestLocalPart . '@' . $domainOf189Bytes)->text()));
@@ -99,14 +105,23 @@ final class EmailAddressTest extends TestCase
 
     public function test_text_that_is_not_utf8_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::InvalidEncoding), EmailAddress::parse("ia\xFFn@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::InvalidEncoding), EmailAddress::parse("ian@exa\xC3mple.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::InvalidEncoding),
+            EmailAddress::parse("ia\xFFn@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::InvalidEncoding),
+            EmailAddress::parse("ian@exa\xC3mple.com"),
+        );
         EqualityAssertion::assertEqual(Failure::of(EmailAddressError::InvalidEncoding), EmailAddress::parse("\xFF"));
     }
 
     public function test_an_empty_local_part_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartEmpty), EmailAddress::parse('@example.com'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartEmpty),
+            EmailAddress::parse('@example.com'),
+        );
     }
 
     public function test_a_local_part_over_64_bytes_is_rejected(): void
@@ -124,102 +139,318 @@ final class EmailAddressTest extends TestCase
 
     public function test_a_local_part_with_a_dot_at_either_end_or_two_dots_together_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('.ian@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian.@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian..flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('.@example.com'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('.ian@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian.@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian..flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('.@example.com'),
+        );
     }
 
     public function test_a_local_part_with_an_ascii_character_outside_the_allowed_set_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian@home@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('"ian"@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian(work)@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian,flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('<ian>@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian\\flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian:flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian;flanagan@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian[1]@example.com'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian@home@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('"ian"@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian(work)@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian,flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('<ian>@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian\\flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian:flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian;flanagan@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian[1]@example.com'),
+        );
     }
 
     public function test_a_local_part_with_a_space_or_a_control_character_at_either_end_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse(' ian@example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse('ian @example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ian\n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("\nian@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ian\r\n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("\tian@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("\0ian@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ian\x7F@example.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse(' ian@example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse('ian @example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ian\n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("\nian@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ian\r\n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("\tian@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("\0ian@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ian\x7F@example.com"),
+        );
     }
 
     public function test_a_local_part_with_a_control_a_space_or_a_separator_beyond_ascii_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{0080}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{0085}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{009F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{00A0}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1680}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2000}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2028}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2029}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{202F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{205F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{3000}n@example.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{0080}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{0085}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{009F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{00A0}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1680}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2000}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2028}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2029}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{202F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{205F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{3000}n@example.com"),
+        );
     }
 
     public function test_a_local_part_with_a_character_that_shows_nothing_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{00AD}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{034F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{115F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1160}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{17B4}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{17B5}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{180B}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{180F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{200B}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{200D}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2060}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{206F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2800}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{3164}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FE00}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FE0F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FEFF}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FFA0}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1BCA0}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1BCA3}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1D173}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{1D17A}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{E0001}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{E0FFF}n@example.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{00AD}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{034F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{115F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1160}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{17B4}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{17B5}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{180B}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{180F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{200B}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{200D}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2060}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{206F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2800}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{3164}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FE00}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FE0F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FEFF}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FFA0}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1BCA0}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1BCA3}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1D173}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{1D17A}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{E0001}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{E0FFF}n@example.com"),
+        );
     }
 
     public function test_a_local_part_with_a_character_that_changes_the_direction_of_text_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{061C}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{200E}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{200F}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{202A}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{202E}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2066}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{2069}n@example.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{061C}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{200E}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{200F}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{202A}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{202E}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2066}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{2069}n@example.com"),
+        );
     }
 
     public function test_a_local_part_with_a_private_use_or_a_placeholder_character_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{E000}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{F8FF}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FFF0}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FFFC}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FFFD}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{FFFF}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{F0000}n@example.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::LocalPartInvalid), EmailAddress::parse("ia\u{10FFFF}n@example.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{E000}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{F8FF}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FFF0}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FFFC}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FFFD}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{FFFF}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{F0000}n@example.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::LocalPartInvalid),
+            EmailAddress::parse("ia\u{10FFFF}n@example.com"),
+        );
     }
 
     public function test_the_characters_on_either_side_of_each_rejected_range_are_accepted(): void
@@ -251,46 +482,115 @@ final class EmailAddressTest extends TestCase
 
     public function test_a_domain_of_one_label_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainNotFullyQualified), EmailAddress::parse('ian@localhost'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainNotFullyQualified), EmailAddress::parse('ian@com'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainNotFullyQualified),
+            EmailAddress::parse('ian@localhost'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainNotFullyQualified),
+            EmailAddress::parse('ian@com'),
+        );
     }
 
     public function test_a_domain_with_an_empty_label_or_a_dot_at_either_end_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example..com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@.example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com.'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com...'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com。'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@localhost.'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example..com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@.example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com.'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com...'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com。'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@localhost.'),
+        );
         EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@.'));
     }
 
     public function test_a_domain_with_a_character_no_host_name_holds_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@ex_ample.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@exam ple.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse("ian@exa\n.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse("ian@example.com\n"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com '));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse("ian@example.com\0"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com/path'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.com:25'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@[192.168.0.1]'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@[IPv6:2001:db8::1]'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@ex_ample.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@exam ple.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse("ian@exa\n.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse("ian@example.com\n"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com '),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse("ian@example.com\0"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com/path'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.com:25'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@[192.168.0.1]'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@[IPv6:2001:db8::1]'),
+        );
     }
 
     public function test_a_domain_with_a_label_that_starts_or_ends_with_a_hyphen_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@-example.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example-.com'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.-com'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@-example.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example-.com'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.-com'),
+        );
     }
 
     public function test_a_domain_whose_last_label_is_all_digits_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@127.0.0.1'));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@example.123'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@127.0.0.1'),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@example.123'),
+        );
     }
 
     public function test_a_domain_whose_last_label_holds_a_letter_among_digits_is_accepted(): void
@@ -300,29 +600,47 @@ final class EmailAddressTest extends TestCase
 
     public function test_a_domain_with_a_label_over_63_bytes_or_over_253_bytes_in_all_is_rejected(): void
     {
-        $domainOf254Bytes = str_repeat(string: str_repeat(string: 'b', times: 62) . '.', times: 3) . str_repeat(string: 'c', times: 61) . '.com';
+        $domainOf254Bytes = str_repeat(
+            string: str_repeat(string: 'b', times: 62) . '.',
+            times: 3,
+        ) . str_repeat(string: 'c', times: 61) . '.com';
 
         EqualityAssertion::assertEqual(
             Failure::of(EmailAddressError::DomainInvalid),
             EmailAddress::parse('ian@' . str_repeat(string: 'b', times: 64) . '.com'),
         );
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('i@' . $domainOf254Bytes));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('i@' . $domainOf254Bytes),
+        );
     }
 
     public function test_a_domain_whose_ascii_form_does_not_decode_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse('ian@xn--zzzzzz.de'));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse('ian@xn--zzzzzz.de'),
+        );
     }
 
     public function test_a_domain_that_mixes_directions_of_text_in_one_label_or_holds_a_joiner_out_of_place_is_rejected(): void
     {
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse("ian@a\u{05D0}1.com"));
-        EqualityAssertion::assertEqual(Failure::of(EmailAddressError::DomainInvalid), EmailAddress::parse("ian@\u{200D}a.com"));
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse("ian@a\u{05D0}1.com"),
+        );
+        EqualityAssertion::assertEqual(
+            Failure::of(EmailAddressError::DomainInvalid),
+            EmailAddress::parse("ian@\u{200D}a.com"),
+        );
     }
 
     public function test_an_address_over_254_bytes_is_rejected(): void
     {
-        $domainOf190Bytes = str_repeat(string: str_repeat(string: 'b', times: 62) . '.', times: 2) . str_repeat(string: 'c', times: 60) . '.com';
+        $domainOf190Bytes = str_repeat(
+            string: str_repeat(string: 'b', times: 62) . '.',
+            times: 2,
+        ) . str_repeat(string: 'c', times: 60) . '.com';
 
         EqualityAssertion::assertEqual(
             Failure::of(EmailAddressError::TooLong),
