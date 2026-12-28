@@ -7,7 +7,6 @@ namespace IanFlanagan\PhpEmailAddress;
 use IanFlanagan\PhpResultType\Failure;
 use IanFlanagan\PhpResultType\Success;
 use IanFlanagan\PhpResultType\Value;
-use NoDiscard;
 use Normalizer;
 
 /**
@@ -85,32 +84,26 @@ final readonly class EmailAddress implements Value
      *
      * @return Success<self>|Failure<EmailAddressError>
      */
-    #[NoDiscard]
     public static function parse(string $text): Success|Failure
     {
         if (preg_match('//u', $text) !== 1) {
             return Failure::of(EmailAddressError::InvalidEncoding);
         }
-
         $at = strrpos($text, '@');
         if ($at === false) {
             return Failure::of(EmailAddressError::MissingAt);
         }
-
         $localPart = self::localPart(substr(string: $text, offset: 0, length: $at));
         if (! $localPart instanceof Success) {
             return $localPart;
         }
-
         $domain = self::domain(substr($text, $at + 1));
         if (! $domain instanceof Success) {
             return $domain;
         }
-
         if (strlen($localPart->value) + 1 + strlen($domain->value) > self::MAX_BYTES) {
             return Failure::of(EmailAddressError::TooLong);
         }
-
         return Success::of(new self($localPart->value, $domain->value));
     }
 
