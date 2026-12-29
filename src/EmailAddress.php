@@ -95,21 +95,21 @@ final readonly class EmailAddress implements Value
             return Failure::of(EmailAddressError::MissingAt);
         }
 
-        $localPart = self::localPart(substr(string: $text, offset: 0, length: $at));
-        if (! $localPart instanceof Success) {
-            return $localPart;
+        $localPartResult = self::localPart(substr(string: $text, offset: 0, length: $at));
+        if (! $localPartResult instanceof Success) {
+            return $localPartResult;
         }
 
-        $domain = self::domain(substr($text, $at + 1));
-        if (! $domain instanceof Success) {
-            return $domain;
+        $domainResult = self::domain(substr($text, $at + 1));
+        if (! $domainResult instanceof Success) {
+            return $domainResult;
         }
 
-        if (strlen($localPart->value) + 1 + strlen($domain->value) > self::MAX_BYTES) {
+        if (strlen($localPartResult->value) + 1 + strlen($domainResult->value) > self::MAX_BYTES) {
             return Failure::of(EmailAddressError::TooLong);
         }
 
-        return Success::of(new self($localPart->value, $domain->value));
+        return Success::of(new self($localPartResult->value, $domainResult->value));
     }
 
     /**

@@ -650,11 +650,11 @@ final class EmailAddressTest extends TestCase
 
     private function parsed(string $text): EmailAddress
     {
-        $address = EmailAddress::parse($text);
-        if (! $address instanceof Success) {
+        $result = EmailAddress::parse($text);
+        if (! $result instanceof Success) {
             $this->fail('Expected an address.');
         }
 
-        return $address->value;
+        return $result->value;
     }
 }
