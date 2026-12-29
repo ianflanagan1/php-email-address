@@ -95,7 +95,11 @@ final readonly class EmailAddress implements Value
             return Failure::of(EmailAddressError::MissingAt);
         }
 
-        $localPartResult = self::localPart(substr(string: $text, offset: 0, length: $at));
+        $localPartResult = self::localPart(substr(
+            string: $text,
+            offset: 0,
+            length: $at,
+        ));
         if (! $localPartResult instanceof Success) {
             return $localPartResult;
         }
@@ -155,7 +159,11 @@ final readonly class EmailAddress implements Value
             return Failure::of(EmailAddressError::DomainEmpty);
         }
 
-        $ascii = idn_to_ascii($typed, self::DOMAIN_OPTIONS, INTL_IDNA_VARIANT_UTS46);
+        $ascii = idn_to_ascii(
+            domain: $typed,
+            flags: self::DOMAIN_OPTIONS,
+            variant: INTL_IDNA_VARIANT_UTS46,
+        );
         if ($ascii === false) {
             return Failure::of(EmailAddressError::DomainInvalid);
         }
