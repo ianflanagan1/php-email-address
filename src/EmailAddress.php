@@ -166,8 +166,8 @@ final readonly class EmailAddress implements Value
         }
 
         if (preg_match(
-            self::NO_TOP_LEVEL_DOMAIN,
-            substr($ascii, $lastDot + 1),
+            pattern: self::NO_TOP_LEVEL_DOMAIN,
+            subject: substr($ascii, $lastDot + 1),
         ) === 1) {
             return Failure::of(EmailAddressError::DomainInvalid);
         }
