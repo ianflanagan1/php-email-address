@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab59793d9705126b620b335b69f5f676",
+    "content-hash": "2bea27be5cd4e7ce85d0ced5dfde119a",
     "packages": [
         {
             "name": "ianflanagan1/php-result-type",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-result-type",
-                "reference": "dbc63fcc06cb887f2ecf997b8bc4a4b42e4d9cb7"
+                "reference": "194ba0612a45b5af6d3699f01d420d4b301a0773"
             },
             "require": {
                 "php": "^8.5"
@@ -951,7 +951,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/presets/php-preset-ianf-strict-2",
-                "reference": "82367f555edf15397977f2134da3bdb1c6f09597"
+                "reference": "b4da507c1ea2c7b01d5cbd210316229ea31a39e1"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "3.95.33",
@@ -1100,7 +1100,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-test-only",
-                "reference": "a650d246757693c83b974b48066cfdf57d02ab5e"
+                "reference": "6d48240c5d576dca2adf4c619660a8871e0c2f05"
             },
             "require": {
                 "php": "^8.5"
@@ -1133,7 +1133,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-value-equality",
-                "reference": "a53232121bd4a76e594723be0d36367f55b10639"
+                "reference": "fd329247c3f75f7b016fa8b7cef115d97d5c1579"
             },
             "require": {
                 "ianflanagan1/php-result-type": "dev-main",
@@ -10216,6 +10216,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.5",
+        "php-64bit": "^8.5",
         "ext-intl": "*"
     },
     "platform-dev": {},
