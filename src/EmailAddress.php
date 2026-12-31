@@ -86,17 +86,19 @@ final readonly class EmailAddress implements Value
      */
     public static function parse(string $text): Success|Failure
     {
-        if (preg_match('//u', $text) !== 1) {
+        // It returns false for text that isn't valid UTF-8.
+        $normalised = Normalizer::normalize($text, Normalizer::FORM_C);
+        if (! is_string($normalised)) {
             return Failure::of(EmailAddressError::InvalidEncoding);
         }
 
-        $at = strrpos($text, '@');
+        $at = strrpos($normalised, '@');
         if ($at === false) {
             return Failure::of(EmailAddressError::MissingAt);
         }
 
         $localPartResult = self::localPart(substr(
-            string: $text,
+            string: $normalised,
             offset: 0,
             length: $at,
         ));
@@ -104,7 +106,7 @@ final readonly class EmailAddress implements Value
             return $localPartResult;
         }
 
-        $domainResult = self::domain(substr($text, $at + 1));
+        $domainResult = self::domain(substr($normalised, $at + 1));
         if (! $domainResult instanceof Success) {
             return $domainResult;
         }
@@ -127,16 +129,10 @@ final readonly class EmailAddress implements Value
     /**
      * @return Success<string>|Failure<EmailAddressError>
      */
-    private static function localPart(string $typed): Success|Failure
+    private static function localPart(string $normalised): Success|Failure
     {
-        if ($typed === '') {
+        if ($normalised === '') {
             return Failure::of(EmailAddressError::LocalPartEmpty);
-        }
-
-        // It returns false for text that isn't valid UTF-8.
-        $normalised = Normalizer::normalize($typed, Normalizer::FORM_C);
-        if (! is_string($normalised)) {
-            return Failure::of(EmailAddressError::LocalPartInvalid);
         }
 
         if (strlen($normalised) > self::LOCAL_PART_MAX_BYTES) {
